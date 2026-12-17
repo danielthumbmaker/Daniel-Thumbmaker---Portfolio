@@ -48,87 +48,33 @@
 
   <!-- HERO SECTION -->
   <section id="inicio" class="hero">
-    <div class="hero-container-triple">
-      <div class="section-header center">
-        <h2>Transformación Pro</h2>
-        <p class="subtitle-red">De Render 3D a Miniatura con Alto CTR</p>
-      </div>
-
-     <!-- CONTENEDOR DE LOS 3 SLIDERS EN FILA -->
-      <div class="hero-sliders-container">
-        <!-- SLOT 1 -->
-        <div class="ba-slider portfolio-item" data-id="1">
-          <button class="card-options-btn" data-id="hero-1"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-          <div class="options-dropdown">
-            <button class="dropdown-item edit-ba-btn" data-slot="1"><i class="fa-solid fa-pen"></i> Editar Transformación</button>
-            <button class="dropdown-item delete-hero-btn" data-slot="1" style="color: var(--red-neon);"><i class="fa-solid fa-trash"></i> Eliminar Contenido</button>
-          </div>
-          <div class="ba-image after-img">
-            <img id="hero-after-img-src-1" src="" alt="After">
-            <span class="badge badge-after">AFTER</span>
-            <div class="software-tag right-tag"><i class="fa-solid fa-paintbrush"></i> Photoshop</div>
-          </div>
-          <div class="ba-image before-img" id="hero-before-img-1">
-            <img id="hero-before-img-src-1" src="" alt="Before">
-            <span class="badge badge-before">BEFORE</span>
-            <div class="software-tag left-tag" id="hero-before-sw-1"><i class="fa-solid fa-cube"></i> Blender</div>
-          </div>
-          <input type="range" min="0" max="100" value="50" class="slider-range hero-range-item" data-index="1">
-          <div class="slider-line" id="hero-ba-line-1"></div>
-        </div>
-
-        <!-- SLOT 2 -->
-        <div class="ba-slider portfolio-item" data-id="2">
-          <button class="card-options-btn" data-id="hero-2"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-          <div class="options-dropdown">
-            <button class="dropdown-item edit-ba-btn" data-slot="2"><i class="fa-solid fa-pen"></i> Editar Transformación</button>
-            <button class="dropdown-item delete-hero-btn" data-slot="2" style="color: var(--red-neon);"><i class="fa-solid fa-trash"></i> Eliminar Contenido</button>
-          </div>
-          <div class="ba-image after-img">
-            <img id="hero-after-img-src-2" src="" alt="After">
-            <span class="badge badge-after">AFTER</span>
-            <div class="software-tag right-tag"><i class="fa-solid fa-paintbrush"></i> Photoshop</div>
-          </div>
-          <div class="ba-image before-img" id="hero-before-img-2">
-            <img id="hero-before-img-src-2" src="" alt="Before">
-            <span class="badge badge-before">BEFORE</span>
-            <div class="software-tag left-tag" id="hero-before-sw-2"><i class="fa-solid fa-cube"></i> Blender</div>
-          </div>
-          <input type="range" min="0" max="100" value="50" class="slider-range hero-range-item" data-index="2">
-          <div class="slider-line" id="hero-ba-line-2"></div>
-        </div>
-
-        <!-- SLOT 3 -->
-        <div class="ba-slider portfolio-item" data-id="3">
-          <button class="card-options-btn" data-id="hero-3"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-          <div class="options-dropdown">
-            <button class="dropdown-item edit-ba-btn" data-slot="3"><i class="fa-solid fa-pen"></i> Editar Transformación</button>
-            <button class="dropdown-item delete-hero-btn" data-slot="3" style="color: var(--red-neon);"><i class="fa-solid fa-trash"></i> Eliminar Contenido</button>
-          </div>
-          <div class="ba-image after-img">
-            <img id="hero-after-img-src-3" src="" alt="After">
-            <span class="badge badge-after">AFTER</span>
-            <div class="software-tag right-tag"><i class="fa-solid fa-paintbrush"></i> Photoshop</div>
-          </div>
-          <div class="ba-image before-img" id="hero-before-img-3">
-            <img id="hero-before-img-src-3" src="" alt="Before">
-            <span class="badge badge-before">BEFORE</span>
-            <div class="software-tag left-tag" id="hero-before-sw-3"><i class="fa-solid fa-cube"></i> Blender</div>
-          </div>
-          <input type="range" min="0" max="100" value="50" class="slider-range hero-range-item" data-index="3">
-          <div class="slider-line" id="hero-ba-line-3"></div>
-        </div>
-      </div>
-
-      <!-- GRUPO DE BOTONES + ESTADO DE COMISIONES -->
-      <div class="button-group">
+    <div class="hero-top-split">
+      <!-- IZQUIERDA: TEXTO Y BOTONES -->
+      <div class="hero-content-left">
         <div id="toggle-commission-btn" class="commission-status-wrapper" title="Estado de Comisiones">
           <div id="status-badge" class="status-badge open">
             <span class="status-dot"></span>
             <span id="status-text">COMISIONES ABIERTAS</span>
           </div>
         </div>
-        <a href="#trabajos" class="btn-primary">Ver mis trabajos</a>
+
+        <h2 class="hero-title">
+          He generado más de <span class="highlight-red">1,600,000 vistas</span> con mis miniaturas
+        </h2>
+
+        <div class="button-group hero-buttons-left">
+          <a href="#contacto" class="btn-primary">Contrátame</a>
+          <a href="#trabajos" class="btn-secondary">Ver mis trabajos</a>
+        </div>
+      </div>
+
+      <!-- DERECHA: CARRUSEL DE MEJORES MINIATURAS DESPLAZÁNDOSE SOLAS -->
+      <div class="hero-showcase-right" id="hero-featured-showcase">
+        <div class="hero-marquee">
+          <div class="hero-marquee-track" id="hero-featured-track">
+            <!-- Las mejores miniaturas agregadas desde el panel se renderizan aquí -->
+          </div>
+        </div>
       </div>
     </div>
 
@@ -156,7 +102,6 @@
     <div class="filter-container">
       <button class="filter-btn active" data-filter="all">Todos</button>
       <button class="filter-btn" data-filter="cartoony">Cartoony</button>
-      <button class="filter-btn" data-filter="before-after">Before/After</button>
       <button class="filter-btn" data-filter="realistic">Realista</button>
       <button class="filter-btn" data-filter="IRL">IRL</button>
     </div>
@@ -177,9 +122,9 @@
         <h3>Instagram</h3>
         <p>@designbyd3 / Portafolio y contacto</p>
         <span class="contact-action">Seguir <i class="fa-solid fa-arrow-right"></i></span>
-
       </a>
-        <a href="https://discord.com/users/934869891863957555" target="_blank" class="contact-card">
+
+      <a href="https://discord.com/users/934869891863957555" target="_blank" class="contact-card">
         <div class="contact-icon"><i class="fa-brands fa-discord"></i></div>
         <h3>Discord</h3>
         <p>@zdann15 / Servicio al cliente y contacto</p>
@@ -203,8 +148,6 @@
     </div>
   </section>
 
-
-
   <!-- BOTÓN FLOTANTE SUBIR -->
   <button id="open-upload-btn" class="upload-float-btn" title="Panel de Gestión">
     <i class="fa-solid fa-plus"></i>
@@ -221,7 +164,7 @@
           <label>Destino de la Publicación</label>
           <select id="target-destination">
             <option value="portfolio">Galería de Trabajos</option>
-            <option value="hero">Hero Principal (Slider Grande)</option>
+            <option value="hero-carousel">Hero Destacados (Carrusel)</option>
             <option value="bg-thumbnails">Fondo Dinámico (Miniaturas en Movimiento)</option>
           </select>
         </div>
@@ -235,7 +178,6 @@
           <label>Estilo / Categoría</label>
           <select id="thumb-category">
             <option value="cartoony">Cartoony</option>
-            <option value="before-after">Before/After</option>
             <option value="realistic">Realista</option>
             <option value="IRL">IRL</option>
           </select>
@@ -246,26 +188,6 @@
           <label>Seleccionar Múltiples Miniaturas (Fondo)</label>
           <input type="file" id="thumb-file-bg-multi" accept="image/*" multiple>
           <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">Puedes seleccionar varias imágenes a la vez manteniendo presionado Ctrl o Shift.</small>
-        </div>
-
-        <div id="ba-file-group" class="ba-inputs-container" style="display: none;">
-          <div class="form-group">
-            <label>Software Utilizado en Before (3D)</label>
-            <select id="thumb-software-before">
-              <option value="Blender / 3D">Blender / 3D</option>
-              <option value="Cinema 4D">Cinema 4D</option>
-              <option value="Maya">Maya</option>
-              <option value="Roblox Studio">Roblox Studio</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Imagen BEFORE (3D Render)</label>
-            <input type="file" id="thumb-file-before" accept="image/*">
-          </div>
-          <div class="form-group">
-            <label>Imagen AFTER (Photoshop)</label>
-            <input type="file" id="thumb-file-after" accept="image/*">
-          </div>
         </div>
 
         <div class="form-group" id="single-file-group">
@@ -283,48 +205,6 @@
     <span class="modal-close" id="close-image">&times;</span>
     <img class="modal-content" id="modal-img" alt="Vista previa">
     <div id="modal-caption"></div>
-  </div>
-
-  <!-- MODAL DE EDICIÓN DEL HERO -->
-  <div id="ba-edit-modal" class="modal" style="display: none;">
-    <div class="modal-content">
-      <button class="close-modal" id="close-ba-modal">&times;</button>
-      <div class="modal-header">
-        <i class="fa-solid fa-sliders"></i>
-        <h2>Editar Transformación Pro</h2>
-      </div>
-      
-      <div class="form-group">
-        <label>Seleccionar Slot del Hero</label>
-        <select id="ba-slot-select" class="form-control">
-          <option value="1">Slot 1 (Izquierda)</option>
-          <option value="2">Slot 2 (Centro)</option>
-          <option value="3">Slot 3 (Derecha)</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Imagen "Before" (Izquierda)</label>
-        <input type="file" id="ba-file-before" class="form-control-file" accept="image/*">
-      </div>
-
-      <div class="form-group">
-        <label>Imagen "After" (Derecha)</label>
-        <input type="file" id="ba-file-after" class="form-control-file" accept="image/*">
-      </div>
-
-      <div class="form-group">
-        <label>Etiqueta Software Izquierda (Ej: Blender / Cinema 4D)</label>
-        <input type="text" id="ba-left-tag" class="form-control" placeholder="Ej: Cinema 4D">
-      </div>
-
-      <div class="form-group">
-        <label>Etiqueta Software Derecha (Ej: Photoshop)</label>
-        <input type="text" id="ba-right-tag" class="form-control" placeholder="Photoshop">
-      </div>
-
-      <button id="save-ba-modal-btn" class="submit-btn">Guardar Cambios</button>
-    </div>
   </div>
 
   <!-- MODAL LOGIN ADMIN -->
@@ -348,10 +228,6 @@
       </form>
     </div>
   </div>
-
-  <script type="module" src="script.js"></script>
-</body>
-</html>
 
   <script type="module" src="script.js"></script>
 </body>

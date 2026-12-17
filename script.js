@@ -6,13 +6,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // ==========================================
-// 1. CREDENCIALES DE CLOUDINARY (RELLENA ESTO)
+// 1. CREDENCIALES DE CLOUDINARY
 // ==========================================
-const CLOUDINARY_CLOUD_NAME = "kb7isi6w"; // Reemplaza con tu nombre de nube de Cloudinary
+const CLOUDINARY_CLOUD_NAME = "kb7isi6w";
 const CLOUDINARY_UPLOAD_PRESET = "desingbyd3";
 
 // ==========================================
-// 2. CONFIGURACIÓN DE FIREBASE (TU PROYECTO)
+// 2. CONFIGURACIÓN DE FIREBASE
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyB-XJekXVceANgPV4ryB0dRD_GWL7uLXPs",
@@ -47,7 +47,6 @@ async function uploadToCloudinary(file) {
   }
 
   const data = await response.json();
-  // Devuelve la URL optimizada automáticamente (formato WebP y calidad auto)
   return data.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
 }
 
@@ -64,11 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const titleGroup = document.getElementById('title-group');
   const categoryGroup = document.getElementById('category-group');
   const singleFileGroup = document.getElementById('single-file-group');
-  const baFileGroup = document.getElementById('ba-file-group');
 
   const bgFileGroup = document.getElementById('bg-file-group');
   const bgMultiInput = document.getElementById('thumb-file-bg-multi');
   const bgTrack = document.getElementById('thumbnails-bg-track');
+  const heroFeaturedTrack = document.getElementById('hero-featured-track');
 
   let items = [];
   let editingItemId = null;
@@ -211,44 +210,46 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   loadBackgroundThumbnails();
 
-  // --- SLIDERS DEL HERO (FIRESTORE) ---
-  document.querySelectorAll('.hero-range-item').forEach(range => {
-    range.addEventListener('input', (e) => {
-      const sliderContainer = e.target.closest('.ba-slider');
-      const val = e.target.value;
-      const beforeLayer = sliderContainer.querySelector('.before-img');
-      const sliderLine = sliderContainer.querySelector('.slider-line');
-      
-      if (beforeLayer) beforeLayer.style.width = `${val}%`;
-      if (sliderLine) sliderLine.style.left = `${val}%`;
-      
-      const beforeImg = beforeLayer.querySelector('img');
-      if (beforeImg) beforeImg.style.width = `${sliderContainer.clientWidth}px`;
-    });
-  });
+  // --- CARRUSEL DE MEJORES MINIATURAS EN EL HERO (FIRESTORE) ---
+  async function loadHeroFeaturedThumbnails() {
+    if (!heroFeaturedTrack) return;
+    let featuredUrls = [];
 
-  async function loadHeroData() {
     try {
-      for (let i = 1; i <= 3; i++) {
-        const docSnap = await getDoc(doc(db, "hero_sliders", `slot_${i}`));
-        if (docSnap.exists()) {
-          const item = docSnap.data();
-          const beforeSrc = document.getElementById(`hero-before-img-src-${i}`);
-          const afterSrc = document.getElementById(`hero-after-img-src-${i}`);
-          const swText = document.getElementById(`hero-before-sw-${i}`);
-
-          if (beforeSrc) beforeSrc.src = item.beforeImg || '';
-          if (afterSrc) afterSrc.src = item.afterImg || '';
-          if (swText && item.softwareBefore) {
-            swText.innerHTML = `<i class="fa-solid fa-cube"></i> ${item.softwareBefore}`;
-          }
-        }
+      const docSnap = await getDoc(doc(db, "config", "hero_featured"));
+      if (docSnap.exists() && docSnap.data().urls?.length > 0) {
+        featuredUrls = docSnap.data().urls;
       }
     } catch (err) {
-      console.error("Error al cargar Hero:", err);
+      console.error("Error cargando destacados del hero:", err);
     }
+
+    // Si aún no has subido destacadas, usa las últimas miniaturas de tu portafolio como respaldo
+    if (featuredUrls.length === 0 && items.length > 0) {
+      featuredUrls = items.filter(i => i.image).slice(0, 6).map(i => i.image);
+    }
+
+    heroFeaturedTrack.innerHTML = '';
+    if (featuredUrls.length === 0) return;
+
+    const loopItems = [...featuredUrls, ...featuredUrls];
+    loopItems.forEach((url) => {
+      const card = document.createElement('div');
+      card.className = 'hero-featured-card';
+      card.innerHTML = `<img src="${url}" alt="Miniatura destacada" loading="lazy">`;
+
+      card.addEventListener('click', () => {
+        const modalImg = document.getElementById('modal-img');
+        const imgModal = document.getElementById('image-modal');
+        if (modalImg && imgModal) {
+          modalImg.src = url;
+          imgModal.style.display = 'flex';
+        }
+      });
+
+      heroFeaturedTrack.appendChild(card);
+    });
   }
-  loadHeroData();
 
   // --- CARGAR Y BORRAR TRABAJOS (FIRESTORE) ---
   async function loadItems() {
@@ -258,10 +259,14 @@ document.addEventListener('DOMContentLoaded', () => {
       
       items = [];
       querySnapshot.forEach((docSnap) => {
-        items.push({ id: docSnap.id, ...docSnap.data() });
+        const data = docSnap.data();
+        // Ignorar por completo la categoría before-after
+        if (data.category === 'before-after') return;
+        items.push({ id: docSnap.id, ...data });
       });
 
       renderItems();
+      await loadHeroFeaturedThumbnails();
     } catch (err) {
       console.error("Error al obtener trabajos:", err);
     }
@@ -283,32 +288,6 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'portfolio-item';
     card.setAttribute('data-category', item.category);
 
-    let mediaContent = '';
-    if (item.category === 'before-after' && item.imageBefore && item.imageAfter) {
-      mediaContent = `
-        <div class="ba-slider">
-          <div class="ba-image after-img">
-            <img src="${item.imageAfter}" loading="lazy">
-            <span class="badge badge-after">AFTER</span>
-            <div class="software-tag right-tag"><i class="fa-solid fa-paintbrush"></i> Photoshop</div>
-          </div>
-          <div class="ba-image before-img" id="card-before-${uniqueIndex}">
-            <img src="${item.imageBefore}" loading="lazy">
-            <span class="badge badge-before">BEFORE</span>
-            <div class="software-tag left-tag"><i class="fa-solid fa-cube"></i> ${item.softwareBefore || '3D Render'}</div>
-          </div>
-          <input type="range" min="0" max="100" value="50" class="slider-range card-range" data-index="${uniqueIndex}">
-          <div class="slider-line" id="card-line-${uniqueIndex}"></div>
-        </div>
-      `;
-    } else {
-      mediaContent = `
-        <div class="img-wrapper">
-          <img src="${item.image}" alt="${item.title}" loading="lazy">
-        </div>
-      `;
-    }
-
     card.innerHTML = `
       <button class="card-options-btn" data-id="${item.id}">
         <i class="fa-solid fa-ellipsis-vertical"></i>
@@ -321,7 +300,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <i class="fa-solid fa-trash"></i> Eliminar
         </button>
       </div>
-      ${mediaContent}
+      <div class="img-wrapper">
+        <img src="${item.image}" alt="${item.title}" loading="lazy">
+      </div>
       <div class="item-overlay">
         <h3>${item.title}</h3>
         <span class="tag">${item.category}</span>
@@ -343,19 +324,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function initCardEvents() {
-    document.querySelectorAll('.card-range').forEach(range => {
-      range.addEventListener('input', (e) => {
-        const sliderContainer = e.target.closest('.ba-slider');
-        const val = e.target.value;
-        const beforeLayer = sliderContainer.querySelector('.before-img');
-        const sliderLine = sliderContainer.querySelector('.slider-line');
-        if (beforeLayer) beforeLayer.style.width = `${val}%`;
-        if (sliderLine) sliderLine.style.left = `${val}%`;
-        const beforeImg = beforeLayer.querySelector('img');
-        if (beforeImg) beforeImg.style.width = `${sliderContainer.clientWidth}px`;
-      });
-    });
-
     document.querySelectorAll('.card-options-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -405,19 +373,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- PANEL DE SUBIDA (CLOUDINARY + FIRESTORE) ---
   function updatePanelVisibility() {
-    if (!targetSelect || !categorySelect) return;
+    if (!targetSelect) return;
     const target = targetSelect.value;
-    const category = categorySelect.value;
+    const isMultiMode = target === 'bg-thumbnails' || target === 'hero-carousel';
 
-    if (bgFileGroup) bgFileGroup.style.display = target === 'bg-thumbnails' ? 'block' : 'none';
-    if (titleGroup) titleGroup.style.display = (target === 'hero' || target === 'bg-thumbnails') ? 'none' : 'flex';
-    if (categoryGroup) categoryGroup.style.display = (target === 'hero' || target === 'bg-thumbnails') ? 'none' : 'flex';
-    if (singleFileGroup) singleFileGroup.style.display = (target === 'hero' || target === 'bg-thumbnails' || category === 'before-after') ? 'none' : 'block';
-    if (baFileGroup) baFileGroup.style.display = (target === 'hero' || (target === 'portfolio' && category === 'before-after')) ? 'block' : 'none';
+    if (bgFileGroup) bgFileGroup.style.display = isMultiMode ? 'block' : 'none';
+    if (titleGroup) titleGroup.style.display = isMultiMode ? 'none' : 'flex';
+    if (categoryGroup) categoryGroup.style.display = isMultiMode ? 'none' : 'flex';
+    if (singleFileGroup) singleFileGroup.style.display = isMultiMode ? 'none' : 'block';
   }
 
   if (targetSelect) targetSelect.addEventListener('change', updatePanelVisibility);
-  if (categorySelect) categorySelect.addEventListener('change', updatePanelVisibility);
 
   if (uploadForm) {
     uploadForm.addEventListener('submit', async (e) => {
@@ -433,7 +399,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const target = targetSelect.value;
       const title = document.getElementById('thumb-title').value.trim();
       const category = categorySelect.value;
-      const softwareBefore = document.getElementById('thumb-software-before').value;
 
       try {
         if (target === 'bg-thumbnails') {
@@ -450,39 +415,19 @@ document.addEventListener('DOMContentLoaded', () => {
             await loadBackgroundThumbnails();
             alert('¡Imágenes de fondo subidas y sincronizadas!');
           }
-        } else if (target === 'hero' || category === 'before-after') {
-          const fileBefore = document.getElementById('thumb-file-before').files[0];
-          const fileAfter = document.getElementById('thumb-file-after').files[0];
+        } else if (target === 'hero-carousel') {
+          const files = bgMultiInput ? bgMultiInput.files : [];
+          if (files.length > 0) {
+            const docSnap = await getDoc(doc(db, "config", "hero_featured"));
+            let uploadedUrls = docSnap.exists() ? (docSnap.data().urls || []) : [];
 
-          const urlBefore = fileBefore ? await uploadToCloudinary(fileBefore) : null;
-          const urlAfter = fileAfter ? await uploadToCloudinary(fileAfter) : null;
-
-          if (target === 'hero') {
-            const slotRef = doc(db, "hero_sliders", "slot_1");
-            const existing = await getDoc(slotRef);
-            const prevData = existing.exists() ? existing.data() : {};
-
-            await setDoc(slotRef, {
-              beforeImg: urlBefore || prevData.beforeImg || '',
-              afterImg: urlAfter || prevData.afterImg || '',
-              softwareBefore: softwareBefore || prevData.softwareBefore || 'Blender'
-            });
-            await loadHeroData();
-          } else {
-            const payload = { title, category, softwareBefore };
-            if (urlBefore) payload.imageBefore = urlBefore;
-            if (urlAfter) payload.imageAfter = urlAfter;
-
-            if (editingItemId) {
-              await updateDoc(doc(db, "thumbnails", editingItemId), payload);
-            } else {
-              if (!urlBefore || !urlAfter) {
-                alert("Selecciona las dos imágenes: Before y After.");
-                return;
-              }
-              payload.createdAt = serverTimestamp();
-              await addDoc(collection(db, "thumbnails"), payload);
+            for (let i = 0; i < files.length; i++) {
+              const url = await uploadToCloudinary(files[i]);
+              if (url) uploadedUrls.push(url);
             }
+            await setDoc(doc(db, "config", "hero_featured"), { urls: uploadedUrls });
+            await loadHeroFeaturedThumbnails();
+            alert('¡Miniaturas destacadas agregadas al carrusel del Hero!');
           }
         } else {
           const fileInput = document.getElementById('thumb-file').files[0];
@@ -574,97 +519,4 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-
-  // --- EDICIÓN DE LOS 3 SLIDERS DEL HERO (FIRESTORE) ---
-  const baEditModal = document.getElementById('ba-edit-modal');
-  const closeBaModal = document.getElementById('close-ba-modal');
-  const saveBaModalBtn = document.getElementById('save-ba-modal-btn');
-
-  const baSlotSelect = document.getElementById('ba-slot-select');
-  const baFileBeforeInput = document.getElementById('ba-file-before');
-  const baFileAfterInput = document.getElementById('ba-file-after');
-  const baLeftTagInput = document.getElementById('ba-left-tag');
-  const baRightTagInput = document.getElementById('ba-right-tag');
-
-  let activeHeroSlot = '1';
-
-  document.addEventListener('click', (e) => {
-    const editBaBtn = e.target.closest('.edit-ba-btn');
-    if (editBaBtn) {
-      activeHeroSlot = editBaBtn.getAttribute('data-slot');
-      if (baSlotSelect) baSlotSelect.value = activeHeroSlot;
-      if (baFileBeforeInput) baFileBeforeInput.value = '';
-      if (baFileAfterInput) baFileAfterInput.value = '';
-
-      const targetSlider = document.querySelector(`.ba-slider[data-id="${activeHeroSlot}"]`);
-      if (targetSlider) {
-        const leftTagEl = targetSlider.querySelector('.left-tag');
-        const rightTagEl = targetSlider.querySelector('.right-tag');
-        if (baLeftTagInput) baLeftTagInput.value = leftTagEl ? leftTagEl.textContent.trim() : '';
-        if (baRightTagInput) baRightTagInput.value = rightTagEl ? rightTagEl.textContent.trim() : '';
-      }
-      if (baEditModal) baEditModal.style.display = 'flex';
-    }
-  });
-
-  if (closeBaModal) closeBaModal.addEventListener('click', () => baEditModal.style.display = 'none');
-
-  if (saveBaModalBtn) {
-    saveBaModalBtn.addEventListener('click', async () => {
-      if (!currentUser) return alert("Inicia sesión como administrador.");
-      const targetSlotId = baSlotSelect ? baSlotSelect.value : activeHeroSlot;
-      
-      saveBaModalBtn.disabled = true;
-      saveBaModalBtn.textContent = 'Subiendo a Cloudinary...';
-
-      try {
-        const fileBefore = baFileBeforeInput ? baFileBeforeInput.files[0] : null;
-        const fileAfter = baFileAfterInput ? baFileAfterInput.files[0] : null;
-
-        const slotRef = doc(db, "hero_sliders", `slot_${targetSlotId}`);
-        const existing = await getDoc(slotRef);
-        const prevData = existing.exists() ? existing.data() : {};
-
-        const urlBefore = fileBefore ? await uploadToCloudinary(fileBefore) : (prevData.beforeImg || '');
-        const urlAfter = fileAfter ? await uploadToCloudinary(fileAfter) : (prevData.afterImg || '');
-
-        await setDoc(slotRef, {
-          beforeImg: urlBefore,
-          afterImg: urlAfter,
-          softwareBefore: baLeftTagInput ? baLeftTagInput.value : 'Cinema 4D',
-          softwareAfter: baRightTagInput ? baRightTagInput.value : 'Photoshop'
-        });
-
-        await loadHeroData();
-        if (baEditModal) baEditModal.style.display = 'none';
-        alert('¡Transformación actualizada en la nube!');
-      } catch (err) {
-        alert("Error al actualizar el Hero: " + err.message);
-      } finally {
-        saveBaModalBtn.disabled = false;
-        saveBaModalBtn.textContent = 'Guardar Cambios';
-      }
-    });
-  }
-  
-  document.addEventListener('click', async (e) => {
-    const deleteHeroBtn = e.target.closest('.delete-hero-btn');
-    if (!deleteHeroBtn || !currentUser) return;
-
-    const slotId = deleteHeroBtn.getAttribute('data-slot');
-    if (!confirm(`¿Eliminar el contenido del Slot ${slotId}?`)) return;
-
-    try {
-      await setDoc(doc(db, "hero_sliders", `slot_${slotId}`), {
-        beforeImg: '',
-        afterImg: '',
-        softwareBefore: 'Cinema 4D',
-        softwareAfter: 'Photoshop'
-      });
-      await loadHeroData();
-      alert(`¡Slot ${slotId} limpiado!`);
-    } catch (err) {
-      alert("Error al limpiar slot: " + err.message);
-    }
-  });
 });
